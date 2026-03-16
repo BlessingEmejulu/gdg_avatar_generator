@@ -1,0 +1,158 @@
+{
+  "role": "Senior Frontend Engineer",
+  "project_name": "GDG Avatar Generator",
+  "description": "Build a responsive web-based avatar generator for Google Developer Groups where users can generate a GDG Avatar or Build with AI Avatar by selecting a template and uploading their photo.",
+  
+  "tech_stack": {
+    "frontend": ["HTML5", "CSS3", "Vanilla JavaScript"],
+    "image_processing": "HTML Canvas API"
+  },
+
+  "design_system": {
+    "design_style": "Neobrutalism",
+    "brand_guideline": "Google Brand Guidelines",
+    "colors": {
+      "google_blue": "#4285F4",
+      "google_red": "#EA4335",
+      "google_yellow": "#FBBC05",
+      "google_green": "#34A853",
+      "black": "#000000",
+      "white": "#FFFFFF"
+    },
+    "typography": {
+      "primary_font": "Google Sans, Arial, sans-serif"
+    },
+    "ui_style": {
+      "border": "4px solid black",
+      "shadow": "6px 6px 0px black",
+      "radius": "0px",
+      "buttons": "large, bold, high-contrast neobrutalist buttons",
+      "cards": "thick borders, bright colors, sharp corners"
+    }
+  },
+
+  "responsiveness": {
+    "requirement": "The application must be fully responsive across mobile, tablet, and desktop devices.",
+    "approach": [
+      "Use mobile-first CSS design",
+      "Use Flexbox and CSS Grid layouts",
+      "Ensure buttons and templates scale properly",
+      "Templates should display as 1 column on mobile, 2 columns on tablet, and 3 columns on desktop",
+      "Images should be responsive and not overflow containers",
+      "Ensure touch-friendly UI components for mobile devices"
+    ],
+    "breakpoints": {
+      "mobile": "0px - 640px",
+      "tablet": "641px - 1024px",
+      "desktop": "1025px+"
+    }
+  },
+
+  "application_flow": {
+    "screens": [
+      {
+        "screen": 1,
+        "name": "Home Screen",
+        "purpose": "Allow user to choose avatar type",
+        "components": [
+          "Title: Create Your GDG Avatar",
+          "Two option cards",
+          "Option 1: GDG Avatar",
+          "Option 2: Build with AI Avatar",
+          "Start button"
+        ]
+      },
+      {
+        "screen": 2,
+        "name": "Template Selection",
+        "purpose": "User selects an avatar template",
+        "templates": {
+          "gdg_avatar_templates": 4,
+          "build_with_ai_templates": 6
+        },
+        "layout": "responsive grid",
+        "navigation": {
+          "previous_button": true,
+          "next_button": true
+        }
+      },
+      {
+        "screen": 3,
+        "name": "Photo Upload",
+        "purpose": "User uploads their photo",
+        "components": [
+          "Drag and drop upload area",
+          "File upload input",
+          "Image preview"
+        ],
+        "navigation": {
+          "previous_button": true,
+          "generate_button": true
+        }
+      },
+      {
+        "screen": 4,
+        "name": "Generated Avatar",
+        "purpose": "Display final generated avatar",
+        "features": [
+          "Canvas-rendered avatar preview",
+          "Download button",
+          "Share buttons",
+          "Start over button",
+          "Join GDG button"
+        ]
+      }
+    ]
+  },
+
+  "image_generation_logic": {
+    "method": "HTML Canvas API",
+    "steps": [
+      "User uploads image",
+      "User selected template loads as overlay",
+      "Canvas places user image inside template frame",
+      "Template overlay applied",
+      "Export final avatar as PNG"
+    ]
+  },
+
+  "javascript_features": [
+    "Multi-step navigation between screens",
+    "Template selection state management",
+    "Image upload preview",
+    "Canvas-based avatar generation",
+    "Download generated image",
+    "Reset state when user clicks start over"
+  ],
+
+  "ui_components": {
+    "buttons": [
+      "Start",
+      "Next",
+      "Previous",
+      "Generate Avatar",
+      "Download",
+      "Share",
+      "Start Over",
+      "Join GDG"
+    ],
+    "layout": {
+      "max_width": "1000px",
+      "centered": true
+    }
+  },
+
+  "file_structure": {
+    "index.html": "Main structure with four screens",
+    "styles.css": "Neobrutalist responsive styling",
+    "script.js": "Navigation logic and canvas avatar generation",
+    "assets/templates": "Template overlay images"
+  },
+
+  "performance": {
+    "lazy_load_templates": true,
+    "image_optimization": true
+  },
+
+  "goal": "Create a lightweight, responsive campaign-style avatar generator similar to the Cowrywise Mother's Day generator but branded for Google Developer Groups using a bold neobrutalist design."
+}

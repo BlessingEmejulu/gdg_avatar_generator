@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GDG Avatar Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap');
+
+        :root {
+            --google-blue: #4285F4;
+            --google-red: #EA4335;
+            --google-yellow: #FBBC05;
+            --google-green: #34A853;
+            --black: #000000;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Space Grotesk', 'Google Sans', Arial, sans-serif;
+            background-color: #f0f0f0;
+            color: var(--black);
+            margin: 0;
+            padding: 0;
+        }
+
+        .neobrutal-border {
+            border: 4px solid var(--black);
+        }
+
+        .neobrutal-shadow {
+            box-shadow: 6px 6px 0px var(--black);
+        }
+
+        .neobrutal-shadow-sm {
+            box-shadow: 4px 4px 0px var(--black);
+        }
+
+        .neobrutal-btn {
+            background-color: var(--white);
+            border: 4px solid var(--black);
+            box-shadow: 4px 4px 0px var(--black);
+            transition: all 0.1s ease;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .neobrutal-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--black);
+        }
+
+        .neobrutal-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px var(--black);
+        }
+
+        .screen {
+            display: none;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .option-card {
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .option-card.selected {
+            background-color: var(--google-yellow) !important;
+            transform: scale(1.02);
+        }
+
+        .template-card {
+            aspect-ratio: 1 / 1;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            background-color: #fff;
+        }
+
+        .template-card.selected {
+            border-color: var(--google-blue);
+            background-color: #eef2ff;
+        }
+
+        .template-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--google-blue);
+            color: white;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid black;
+            font-weight: bold;
+        }
+
+        #upload-area {
+            border: 4px dashed var(--black);
+            background: #fff;
+            transition: background 0.2s;
+        }
+
+        #upload-area.dragover {
+            background: #e1f5fe;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+            border: 4px solid black;
+            box-shadow: 8px 8px 0px black;
+        }
+
+        /* Responsive Grids */
+        .template-grid {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 641px) {
+            .template-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1025px) {
+            .template-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .loader {
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid var(--google-blue);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white neobrutal-border border-t-0 border-x-0 p-4 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-tighter">GDG<span class="text-blue-500">_</span>AVATAR</h1>
+            <div class="flex gap-2">
+                <div class="w-4 h-4 rounded-full bg-red-500 border-2 border-black"></div>
+                <div class="w-4 h-4 rounded-full bg-blue-500 border-2 border-black"></div>
+                <div class="w-4 h-4 rounded-full bg-yellow-500 border-2 border-black"></div>
+                <div class="w-4 h-4 rounded-full bg-green-500 border-2 border-black"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="py-10 px-4">
+        
+        <!-- Screen 1: Home -->
+        <section id="screen-home" class="screen active text-center">
+            <h2 class="text-5xl md:text-7xl font-bold mb-6">CREATE YOUR<br>GDG AVATAR</h2>
+            <p class="text-xl mb-12 max-w-2xl mx-auto">Join the community and show your spirit with a custom Google Developer Group profile frame.</p>
+            
+            <div class="grid md:grid-cols-2 gap-8 mb-12">
+                <div onclick="selectType('gdg')" id="type-gdg" class="option-card neobrutal-border neobrutal-shadow bg-blue-400 p-8 text-left hover:-translate-y-1">
+                    <h3 class="text-3xl font-bold mb-4">GDG AVATAR</h3>
+                    <p class="mb-4">Standard Google Developer Group branding for community members.</p>
+                    <div class="w-20 h-20 bg-white neobrutal-border p-2">
+                        <img src="https://www.gstatic.com/devrel-devsite/prod/v79857d42299d94900a6f874c77c7b809d3568c7e97495ccb87e2b186b5b54659/developers/images/touchicon-180.png" alt="GDG" class="w-full h-full object-contain">
+                    </div>
+                </div>
+                <div onclick="selectType('ai')" id="type-ai" class="option-card neobrutal-border neobrutal-shadow bg-green-400 p-8 text-left hover:-translate-y-1">
+                    <h3 class="text-3xl font-bold mb-4">BUILD WITH AI</h3>
+                    <p class="mb-4">Special edition frames for the Build with AI event series.</p>
+                    <div class="w-20 h-20 bg-white neobrutal-border p-2 flex items-center justify-center font-bold text-xl">
+                        AI
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="nextScreen(2)" id="start-btn" class="neobrutal-btn px-12 py-4 text-2xl opacity-50 pointer-events-none">START GENERATING</button>
+        </section>
+
+        <!-- Screen 2: Template Selection -->
+        <section id="screen-templates" class="screen">
+            <h2 class="text-4xl font-bold mb-2">CHOOSE A TEMPLATE</h2>
+            <p class="mb-8">Select the style that matches your personality.</p>
+            
+            <div id="template-container" class="template-grid mb-12">
+                <!-- Templates injected here -->
+            </div>
+
+            <div class="flex justify-between">
+                <button onclick="prevScreen(1)" class="neobrutal-btn px-8 py-3">PREVIOUS</button>
+                <button onclick="nextScreen(3)" id="template-next-btn" class="neobrutal-btn px-8 py-3 opacity-50 pointer-events-none">NEXT</button>
+            </div>
+        </section>
+
+        <!-- Screen 3: Photo Upload -->
+        <section id="screen-upload" class="screen text-center">
+            <h2 class="text-4xl font-bold mb-2">UPLOAD PHOTO</h2>
+            <p class="mb-8">Your photo will be centered and cropped into the frame.</p>
+
+            <div id="upload-area" class="neobrutal-shadow p-12 mb-8 flex flex-col items-center justify-center min-h-[300px]">
+                <div id="upload-placeholder">
+                    <svg class="w-16 h-16 mb-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <p class="text-lg font-bold">DRAG & DROP OR CLICK TO UPLOAD</p>
+                    <p class="text-sm text-gray-500 mt-2">Supports JPG, PNG (Max 5MB)</p>
+                </div>
+                <div id="preview-container" class="hidden w-full max-w-sm">
+                    <img id="upload-preview" class="neobrutal-border w-full aspect-square object-cover mb-4">
+                    <p id="file-name" class="font-bold text-sm truncate"></p>
+                </div>
+                <input type="file" id="file-input" class="hidden" accept="image/*">
+            </div>
+
+            <div class="flex justify-between">
+                <button onclick="prevScreen(2)" class="neobrutal-btn px-8 py-3">PREVIOUS</button>
+                <button onclick="generateAvatar()" id="generate-btn" class="neobrutal-btn px-8 py-3 bg-red-400 opacity-50 pointer-events-none">GENERATE AVATAR</button>
+            </div>
+        </section>
+
+        <!-- Screen 4: Result -->
+        <section id="screen-result" class="screen text-center">
+            <h2 class="text-4xl font-bold mb-6">YOUR AVATAR IS READY!</h2>
+            
+            <div id="result-loading" class="flex flex-col items-center justify-center py-12">
+                <div class="loader mb-4"></div>
+                <p class="font-bold">Merging layers...</p>
+            </div>
+
+            <div id="result-display" class="hidden">
+                <div class="flex justify-center mb-8">
+                    <canvas id="avatar-canvas" width="1080" height="1080"></canvas>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+                    <button onclick="downloadAvatar()" class="neobrutal-btn py-4 bg-yellow-400 flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        DOWNLOAD
+                    </button>
+                    <button onclick="shareAvatar()" class="neobrutal-btn py-4 bg-blue-400 flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                        SHARE
+                    </button>
+                    <button onclick="resetApp()" class="neobrutal-btn py-4">START OVER</button>
+                    <a href="https://gdg.community.dev/" target="_blank" class="neobrutal-btn py-4 bg-green-400 flex items-center justify-center">JOIN GDG</a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- UI Notification Modal (Replacing alert) -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 z-[100] hidden items-center justify-center p-4">
+        <div class="bg-white neobrutal-border neobrutal-shadow p-8 max-w-sm w-full">
+            <h3 id="modal-title" class="text-2xl font-bold mb-4">Notification</h3>
+            <p id="modal-message" class="mb-6">Message content goes here.</p>
+            <button onclick="closeModal()" class="neobrutal-btn w-full py-2">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // --- State Management ---
+        let appState = {
+            currentScreen: 1,
+            selectedType: null, // 'gdg' or 'ai'
+            selectedTemplate: null,
+            userImage: null,
+            templates: {
+                gdg: [
+                    { id: 'gdg-1', color: '#4285F4', name: 'Classic Blue' },
+                    { id: 'gdg-2', color: '#EA4335', name: 'Vibrant Red' },
+                    { id: 'gdg-3', color: '#FBBC05', name: 'Sunny Yellow' },
+                    { id: 'gdg-4', color: '#34A853', name: 'Growth Green' }
+                ],
+                ai: [
+                    { id: 'ai-1', color: '#000', name: 'Cyber Dark' },
+                    { id: 'ai-2', color: '#4285F4', name: 'AI Pulse' },
+                    { id: 'ai-3', color: '#EA4335', name: 'Neural Red' },
+                    { id: 'ai-4', color: '#FBBC05', name: 'Logic Yellow' },
+                    { id: 'ai-5', color: '#34A853', name: 'Bio Green' },
+                    { id: 'ai-6', color: '#9c27b0', name: 'Purple Intelligence' }
+                ]
+            }
+        };
+
+        // --- Navigation ---
+        function nextScreen(num) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen-${getScreenId(num)}`).classList.add('active');
+            appState.currentScreen = num;
+            window.scrollTo(0, 0);
+
+            if (num === 2) renderTemplates();
+        }
+
+        function prevScreen(num) {
+            nextScreen(num);
+        }
+
+        function getScreenId(num) {
+            switch(num) {
+                case 1: return 'home';
+                case 2: return 'templates';
+                case 3: return 'upload';
+                case 4: return 'result';
+            }
+        }
+
+        // --- Screen 1 Logic ---
+        function selectType(type) {
+            appState.selectedType = type;
+            document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById(`type-${type}`).classList.add('selected');
+            
+            const btn = document.getElementById('start-btn');
+            btn.classList.remove('opacity-50', 'pointer-events-none');
+            btn.classList.add('bg-yellow-400');
+        }
+
+        // --- Screen 2 Logic ---
+        function renderTemplates() {
+            const container = document.getElementById('template-container');
+            container.innerHTML = '';
+            
+            const templates = appState.templates[appState.selectedType];
+            
+            templates.forEach(tpl => {
+                const card = document.createElement('div');
+                card.className = 'template-card neobrutal-border neobrutal-shadow-sm p-4 flex flex-col items-center justify-center';
+                card.id = `tpl-${tpl.id}`;
+                card.onclick = () => selectTemplate(tpl);
+                
+                // Mock frame preview using SVG
+                card.innerHTML = `
+                    <div class="w-full aspect-square border-2 border-black mb-2 relative overflow-hidden bg-gray-50">
+                        ${getTemplateSVG(tpl, true)}
+                    </div>
+                    <span class="font-bold text-sm">${tpl.name}</span>
+                `;
+                
+                container.appendChild(card);
+            });
+
+            // Reset selection state if switching types
+            appState.selectedTemplate = null;
+            document.getElementById('template-next-btn').classList.add('opacity-50', 'pointer-events-none');
+        }
+
+        function selectTemplate(tpl) {
+            appState.selectedTemplate = tpl;
+            document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById(`tpl-${tpl.id}`).classList.add('selected');
+
+            const btn = document.getElementById('template-next-btn');
+            btn.classList.remove('opacity-50', 'pointer-events-none');
+            btn.classList.add('bg-blue-400');
+        }
+
+        // --- Screen 3 Logic ---
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+
+        uploadArea.onclick = () => fileInput.click();
+
+        uploadArea.ondragover = (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        };
+
+        uploadArea.ondragleave = () => {
+            uploadArea.classList.remove('dragover');
+        };
+
+        uploadArea.ondrop = (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        };
+
+        fileInput.onchange = (e) => {
+            if (e.target.files.length) {
+                handleFile(e.target.files[0]);
+            }
+        };
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showMessage('Error', 'Please upload an image file.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    appState.userImage = img;
+                    document.getElementById('upload-preview').src = e.target.result;
+                    document.getElementById('upload-placeholder').classList.add('hidden');
+                    document.getElementById('preview-container').classList.remove('hidden');
+                    document.getElementById('file-name').innerText = file.name;
+
+                    const btn = document.getElementById('generate-btn');
+                    btn.classList.remove('opacity-50', 'pointer-events-none');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // --- Screen 4: Canvas Magic ---
+        function generateAvatar() {
+            nextScreen(4);
+            document.getElementById('result-loading').classList.remove('hidden');
+            document.getElementById('result-display').classList.add('hidden');
+
+            const canvas = document.getElementById('avatar-canvas');
+            const ctx = canvas.getContext('2d');
+            const size = 1080;
+
+            // Artificial delay for UX "processing" feeling
+            setTimeout(() => {
+                // 1. Draw User Image
+                const img = appState.userImage;
+                const canvasAspect = 1;
+                const imgAspect = img.width / img.height;
+
+                let drawW, drawH, drawX, drawY;
+
+                if (imgAspect > canvasAspect) {
+                    drawH = size;
+                    drawW = size * imgAspect;
+                    drawX = (size - drawW) / 2;
+                    drawY = 0;
+                } else {
+                    drawW = size;
+                    drawH = size / imgAspect;
+                    drawX = 0;
+                    drawY = (size - drawH) / 2;
+                }
+
+                ctx.fillStyle = "#FFFFFF";
+                ctx.fillRect(0, 0, size, size);
+                ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+                // 2. Draw Overlay Template
+                const svgString = getTemplateSVG(appState.selectedTemplate, false);
+                const svgBlob = new Blob([svgString], {type: 'image/svg+xml;charset=utf-8'});
+                const url = URL.createObjectURL(svgBlob);
+                
+                const overlay = new Image();
+                overlay.onload = () => {
+                    ctx.drawImage(overlay, 0, 0, size, size);
+                    URL.revokeObjectURL(url);
+                    
+                    document.getElementById('result-loading').classList.add('hidden');
+                    document.getElementById('result-display').classList.remove('hidden');
+                };
+                overlay.src = url;
+
+            }, 1200);
+        }
+
+        function getTemplateSVG(tpl, isPreview) {
+            const size = 1080;
+            const strokeWidth = 40;
+            const logoColor = tpl.color;
+            
+            let content = '';
+
+            if (appState.selectedType === 'gdg') {
+                content = `
+                    <rect x="0" y="0" width="${size}" height="${size}" fill="none" stroke="${logoColor}" stroke-width="${strokeWidth * 2}" />
+                    <rect x="${size-320}" y="${size-160}" width="280" height="120" fill="white" stroke="black" stroke-width="8" />
+                    <text x="${size-180}" y="${size-90}" font-family="Arial" font-weight="bold" font-size="40" text-anchor="middle" fill="black">GDG MEMBER</text>
+                    <circle cx="100" cy="100" r="60" fill="white" stroke="black" stroke-width="8" />
+                    <path d="M70 100 L130 100 M100 70 L100 130" stroke="${logoColor}" stroke-width="12" />
+                `;
+            } else {
+                content = `
+                    <rect x="0" y="0" width="${size}" height="${size}" fill="none" stroke="black" stroke-width="${strokeWidth}" />
+                    <path d="M0 0 L250 0 L0 250 Z" fill="${logoColor}" stroke="black" stroke-width="8" />
+                    <rect x="${size/2 - 250}" y="${size - 120}" width="500" height="100" fill="white" stroke="black" stroke-width="10" />
+                    <text x="${size/2}" y="${size - 55}" font-family="Arial" font-weight="black" font-size="50" text-anchor="middle" fill="black">BUILD WITH AI</text>
+                    <path d="M${size-150} 50 L${size-50} 50 L${size-50} 150 L${size-150} 150 Z" fill="${logoColor}" stroke="black" stroke-width="8" transform="rotate(15 ${size-100} 100)" />
+                `;
+            }
+
+            return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
+        }
+
+        function downloadAvatar() {
+            const canvas = document.getElementById('avatar-canvas');
+            const link = document.createElement('a');
+            link.download = `GDG-Avatar-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function shareAvatar() {
+            if (navigator.share) {
+                const canvas = document.getElementById('avatar-canvas');
+                canvas.toBlob((blob) => {
+                    const file = new File([blob], "gdg-avatar.png", { type: "image/png" });
+                    navigator.share({
+                        title: 'My GDG Avatar',
+                        text: 'Just created my custom GDG Avatar! Create yours here.',
+                        files: [file]
+                    }).catch(console.error);
+                });
+            } else {
+                showMessage('Share', 'Your browser does not support native sharing. Please download the image and share manually!');
+            }
+        }
+
+        function resetApp() {
+            appState.selectedType = null;
+            appState.selectedTemplate = null;
+            appState.userImage = null;
+            
+            document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById('start-btn').classList.add('opacity-50', 'pointer-events-none');
+            document.getElementById('upload-placeholder').classList.remove('hidden');
+            document.getElementById('preview-container').classList.add('hidden');
+            document.getElementById('generate-btn').classList.add('opacity-50', 'pointer-events-none');
+            document.getElementById('file-input').value = '';
+            
+            nextScreen(1);
+        }
+
+        // --- Modals ---
+        function showMessage(title, message) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            const modal = document.getElementById('modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>
